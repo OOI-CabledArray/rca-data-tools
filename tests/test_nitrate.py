@@ -356,6 +356,13 @@ def test_profile_tests_read_history_from_the_store(monkeypatch):
     monkeypatch.setattr(calculateFunctions, "open_store", missing)
     executed, _ = calculateFunctions.nutnr_qartod_recomputed(chunk, site)
     assert {s[4] for s in executed.values} == {"2"}  # no window yet
+
+    # a half-written store has no .zmetadata (zarr raises ValueError): no history
+    def half_written(zarr_file, bucket="ooi-data"):
+        raise ValueError(".zmetadata")
+    monkeypatch.setattr(calculateFunctions, "open_store", half_written)
+    executed, _ = calculateFunctions.nutnr_qartod_recomputed(chunk, site)
+    assert {s[4] for s in executed.values} == {"2"}
     monkeypatch.setattr(calculateFunctions, "open_store", store)
 
     # a table that failed to download raises, so the digits can't shift
